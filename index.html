@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>してはる観測所｜非公式・個人観測記録簿</title>
+<meta name="description" content="個人勢VTuber・してはるさんを、一人の観測員が淡々と定点観測する非公式記録簿。仮説、観測記録、答え合わせ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F6EF;        /* 記録簿の紙 */
+    --grid:#D9E2E8;         /* 方眼の青罫 */
+    --ink:#1F2933;          /* 万年筆の墨 */
+    --navy:#2C4A66;         /* 観測ネイビー */
+    --shu:#B93A2B;          /* 朱肉 */
+    --faded:#7A8794;        /* 鉛筆の薄字 */
+    --rule:#B9C6CF;         /* 表罫線 */
+    --serif:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    --sans:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    --mono:"IBM Plex Mono","Menlo","Osaka-Mono",monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *,*::before,*::after{animation:none!important;transition:none!important;}
+  }
+  body{
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:28px 28px;
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.9;
+    font-size:15.5px;
+  }
+  a{color:var(--navy);text-decoration-thickness:1px;text-underline-offset:3px;}
+  a:hover{color:var(--shu);}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--shu);outline-offset:3px;}
+
+  .sheet{
+    max-width:880px;
+    margin:0 auto;
+    padding:0 22px 80px;
+  }
+
+  /* ── 表紙（ヒーロー） ───────────────── */
+  .cover{
+    position:relative;
+    border:2px solid var(--ink);
+    background:rgba(255,255,255,.55);
+    margin-top:48px;
+    padding:56px 40px 44px;
+    display:flex;
+    justify-content:space-between;
+    align-items:stretch;
+    gap:24px;
+    min-height:420px;
+  }
+  .cover::before{
+    content:"";
+    position:absolute;inset:6px;
+    border:1px solid var(--rule);
+    pointer-events:none;
+  }
+  .cover-left{
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    max-width:56%;
+  }
+  .ledger-no{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.12em;
+    color:var(--faded);
+  }
+  .cover-copy{
+    font-family:var(--serif);
+    font-size:17px;
+    line-height:2.3;
+    margin-top:28px;
+  }
+  .cover-copy em{
+    font-style:normal;
+    border-bottom:1px solid var(--shu);
+  }
+  .cover-meta{
+    margin-top:32px;
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--faded);
+    letter-spacing:.06em;
+  }
+  .title-block{
+    display:flex;
+    align-items:flex-start;
+    gap:20px;
+  }
+  h1.tategaki{
+    writing-mode:vertical-rl;
+    font-family:var(--serif);
+    font-weight:900;
+    font-size:clamp(46px,7.5vw,72px);
+    letter-spacing:.22em;
+    line-height:1.15;
+    height:100%;
+    min-height:300px;
+    color:var(--ink);
+  }
+  .subtitle-tate{
+    writing-mode:vertical-rl;
+    font-family:var(--serif);
+    font-size:14px;
+    letter-spacing:.32em;
+    color:var(--faded);
+    padding-top:8px;
+  }
+  .stamp{
+    position:absolute;
+    left:36px;
+    bottom:120px;
+    width:96px;height:96px;
+    border:3px solid var(--shu);
+    border-radius:50%;
+    color:var(--shu);
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:.14em;
+    display:flex;align-items:center;justify-content:center;
+    transform:rotate(-11deg);
+    opacity:.82;
+    mix-blend-mode:multiply;
+  }
+  .stamp small{font-size:10px;letter-spacing:.2em;display:block;text-align:center;}
+  .stamp .inner{text-align:center;line-height:1.5;}
+
+  /* ── 観測条件バー ─────────────────── */
+  .conditions{
+    border:1px solid var(--ink);
+    border-top:none;
+    background:#fff;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+  }
+  .cond{
+    padding:14px 16px 12px;
+    border-left:1px solid var(--rule);
+  }
+  .cond:first-child{border-left:none;}
+  .cond dt{
+    font-size:10.5px;
+    letter-spacing:.24em;
+    color:var(--faded);
+    font-family:var(--sans);
+    font-weight:700;
+  }
+  .cond dd{
+    font-family:var(--mono);
+    font-size:14px;
+    margin-top:2px;
+  }
+
+  /* ── 共通見出し ──────────────────── */
+  section{margin-top:72px;}
+  .sec-head{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:8px;
+  }
+  .sec-head .no{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--shu);
+    letter-spacing:.1em;
+  }
+  .sec-head h2{
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:clamp(21px,3vw,26px);
+    letter-spacing:.14em;
+  }
+  .sec-note{
+    margin-left:auto;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--faded);
+  }
+
+  /* ── 対象概要（測定値カード） ───────── */
+  .facts{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:0;
+    border:1px solid var(--ink);
+    background:#fff;
+    margin-top:26px;
+  }
+  .fact{
+    padding:20px 18px 16px;
+    border-left:1px solid var(--rule);
+    border-top:1px solid var(--rule);
+  }
+  .fact .label{
+    font-size:11px;
+    letter-spacing:.2em;
+    color:var(--faded);
+    font-weight:700;
+  }
+  .fact .value{
+    font-family:var(--mono);
+    font-size:24px;
+    font-weight:600;
+    margin-top:4px;
+    color:var(--navy);
+  }
+  .fact .value small{font-size:12px;color:var(--ink);font-weight:400;margin-left:2px;}
+  .fact .remark{
+    font-size:12px;
+    color:var(--faded);
+    margin-top:4px;
+    line-height:1.6;
+  }
+  .facts-caption{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--faded);
+    margin-top:8px;
+    text-align:right;
+  }
+
+  /* ── 観測記録（台帳） ─────────────── */
+  .log{
+    border:1px solid var(--ink);
+    background:#fff;
+    margin-top:26px;
+  }
+  .log-row{
+    display:grid;
+    grid-template-columns:118px 1fr;
+    border-top:1px solid var(--rule);
+  }
+  .log-row:first-child{border-top:none;}
+  .log-date{
+    font-family:var(--mono);
+    font-size:12.5px;
+    padding:16px 14px;
+    color:var(--navy);
+    border-right:1px solid var(--rule);
+    white-space:nowrap;
+  }
+  .log-body{padding:14px 20px 15px;}
+  .log-body h3{
+    font-family:var(--serif);
+    font-size:16px;
+    font-weight:700;
+    letter-spacing:.04em;
+  }
+  .log-body p{
+    font-size:13.5px;
+    color:#39434d;
+    margin-top:3px;
+  }
+  .log-body .obs{
+    display:inline-block;
+    font-size:11px;
+    color:var(--shu);
+    border:1px solid var(--shu);
+    border-radius:2px;
+    padding:0 6px;
+    margin-top:8px;
+    letter-spacing:.16em;
+  }
+
+  /* ── 仮説台帳 ────────────────────── */
+  .hypo{
+    border:1px solid var(--ink);
+    background:#fff;
+    margin-top:26px;
+    padding:24px 26px 20px;
+    position:relative;
+  }
+  .hypo + .hypo{margin-top:18px;}
+  .hypo-tag{
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:#fff;
+    background:var(--navy);
+    padding:2px 10px;
+    letter-spacing:.14em;
+  }
+  .hypo h3{
+    font-family:var(--serif);
+    font-size:18px;
+    font-weight:700;
+    margin-top:12px;
+    letter-spacing:.05em;
+  }
+  .hypo p{font-size:14px;margin-top:8px;}
+  .hypo .falsify{
+    margin-top:14px;
+    border-top:1px dashed var(--rule);
+    padding-top:10px;
+    font-size:12.5px;
+    color:var(--faded);
+  }
+  .hypo .falsify b{color:var(--shu);font-weight:700;}
+  .status{
+    position:absolute;
+    top:20px;right:22px;
+    font-family:var(--serif);
+    font-size:13px;
+    color:var(--shu);
+    border:2px solid var(--shu);
+    padding:3px 12px;
+    letter-spacing:.24em;
+    transform:rotate(4deg);
+    opacity:.85;
+  }
+
+  /* ── 所見 ───────────────────────── */
+  .findings{
+    margin-top:26px;
+    border-left:3px solid var(--navy);
+    background:rgba(255,255,255,.6);
+    padding:26px 30px;
+  }
+  .findings p{
+    font-family:var(--serif);
+    font-size:16.5px;
+    line-height:2.4;
+  }
+  .findings p + p{margin-top:18px;}
+  .findings .sign{
+    display:block;
+    text-align:right;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--faded);
+    margin-top:20px;
+  }
+
+  /* ── 観測所について ────────────────── */
+  .about{
+    margin-top:26px;
+    background:#fff;
+    border:1px solid var(--ink);
+    padding:26px 30px;
+  }
+  .about p{font-size:14.5px;}
+  .about p + p{margin-top:12px;}
+  .policy{
+    margin-top:20px;
+    border-top:1px solid var(--rule);
+    padding-top:16px;
+  }
+  .policy h3{
+    font-size:13px;
+    letter-spacing:.22em;
+    color:var(--faded);
+    font-weight:700;
+  }
+  .policy ul{
+    list-style:none;
+    margin-top:10px;
+  }
+  .policy li{
+    font-size:13.5px;
+    padding-left:1.4em;
+    position:relative;
+    margin-top:6px;
+  }
+  .policy li::before{
+    content:"一、";
+    position:absolute;left:0;
+    color:var(--shu);
+    font-family:var(--serif);
+  }
+
+  /* ── リンク・フッター ─────────────── */
+  .links{
+    margin-top:26px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+  }
+  .links a{
+    display:inline-block;
+    border:1px solid var(--ink);
+    background:#fff;
+    padding:10px 22px;
+    font-size:13.5px;
+    text-decoration:none;
+    letter-spacing:.08em;
+    transition:background .15s ease;
+  }
+  .links a:hover{background:var(--paper);}
+  .links a span{
+    font-family:var(--mono);
+    font-size:10.5px;
+    color:var(--faded);
+    display:block;
+    letter-spacing:.06em;
+  }
+  footer{
+    margin-top:80px;
+    border-top:2px solid var(--ink);
+    padding-top:18px;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--faded);
+  }
+
+  /* ── レスポンシブ ─────────────────── */
+  @media (max-width:720px){
+    .cover{flex-direction:row;padding:36px 22px 30px;min-height:0;}
+    .cover-left{max-width:60%;}
+    h1.tategaki{min-height:240px;font-size:44px;}
+    .stamp{left:auto;right:18px;bottom:16px;width:78px;height:78px;font-size:17px;}
+    .conditions{grid-template-columns:repeat(2,1fr);}
+    .cond:nth-child(3){border-left:none;}
+    .cond:nth-child(n+3){border-top:1px solid var(--rule);}
+    .log-row{grid-template-columns:1fr;}
+    .log-date{border-right:none;border-bottom:1px dashed var(--rule);padding:10px 16px 8px;}
+    .status{position:static;display:inline-block;margin-top:14px;transform:rotate(0);}
+    .cover-copy{font-size:15px;line-height:2.1;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- 表紙 -->
+  <header class="cover">
+    <div class="cover-left">
+      <div>
+        <p class="ledger-no">記録簿 No.001 ／ 定点観測</p>
+        <p class="cover-copy">
+          個人勢VTuber・してはるさんを、<br>
+          一人の観測員が淡々と記録する<em>非公式の観測記録簿</em>です。<br>
+          仮説を立て、観測し、日付入りで答え合わせをします。<br>
+          対象が観測し返してくる可能性があるため、<br>
+          当観測所も観測される前提で運用しています。
+        </p>
+      </div>
+      <p class="cover-meta">観測開始：2026.07 ／ 観測地：非公開 ／ 天候：おおむね良好</p>
+    </div>
+    <div class="title-block">
+      <p class="subtitle-tate">個人勢VTuber・してはる 定点観測記録</p>
+      <h1 class="tategaki">してはる観測所</h1>
+    </div>
+    <div class="stamp" aria-hidden="true">
+      <div class="inner">観測中<small>KANSOKU-CHU</small></div>
+    </div>
+  </header>
+
+  <!-- 観測条件 -->
+  <dl class="conditions">
+    <div class="cond"><dt>観測対象</dt><dd>してはる（個人勢）</dd></div>
+    <div class="cond"><dt>観測手段</dt><dd>動画・X・報道</dd></div>
+    <div class="cond"><dt>観測頻度</dt><dd>不定期（本人次第）</dd></div>
+    <div class="cond"><dt>所属</dt><dd>非公式・個人</dd></div>
+  </dl>
+
+  <!-- 対象概要 -->
+  <section id="taisho">
+    <div class="sec-head">
+      <span class="no">01</span>
+      <h2>対象概要</h2>
+      <span class="sec-note">数値は公表情報・報道に基づく</span>
+    </div>
+    <div class="facts">
+      <div class="fact">
+        <p class="label">活動開始</p>
+        <p class="value">2026.03.23</p>
+        <p class="remark">自作の姿で活動する完全個人勢</p>
+      </div>
+      <div class="fact">
+        <p class="label">登録者10万人到達</p>
+        <p class="value">約2.5<small>ヶ月</small></p>
+        <p class="remark">達成の瞬間は本人が見逃した由</p>
+      </div>
+      <div class="fact">
+        <p class="label">初配信の継続時間（初回）</p>
+        <p class="value">約1<small>秒</small></p>
+        <p class="remark">操作ミスにより終了。のち再開・解剖</p>
+      </div>
+      <div class="fact">
+        <p class="label">黒画面耐久 完走率</p>
+        <p class="value">3<small>%</small></p>
+        <p class="remark">本人計測。視聴者は実験参加者である</p>
+      </div>
+    </div>
+    <p class="facts-caption">※ 本表は観測員の整理であり、正確な情報は本人の発信を参照のこと。</p>
+  </section>
+
+  <!-- 観測記録 -->
+  <section id="kiroku">
+    <div class="sec-head">
+      <span class="no">02</span>
+      <h2>観測記録</h2>
+      <span class="sec-note">抜粋・時系列</span>
+    </div>
+    <div class="log">
+      <div class="log-row">
+        <div class="log-date">2026.03.23</div>
+        <div class="log-body">
+          <h3>活動開始</h3>
+          <p>ショート動画中心。「ドパミンデトックス」を掲げ、短い刺激の文化圏で長く静かな動画の耐久実験を始める。視聴データを本人が分析・公表する様式を確立。</p>
+        </div>
+      </div>
+      <div class="log-row">
+        <div class="log-date">2026.04.16</div>
+        <div class="log-body">
+          <h3>偽まとめサイトの種明かし</h3>
+          <p>「嘘だらけのまとめサイト」を本人が自作していたことを公表。偽情報が生まれる前に、偽情報を自給する方式が確認された。</p>
+          <span class="obs">要注視</span>
+        </div>
+      </div>
+      <div class="log-row">
+        <div class="log-date">2026.05.07</div>
+        <div class="log-body">
+          <h3>視聴データによる「ドパガキ」分析の公表</h3>
+          <p>デトックス動画4本の刺激を段階的に減らし、視聴維持率を測定・公表（報道による）。音声の有無で維持率は約63％／約51％に分かれ、最も刺激の少ない「鬼編」で57.6％に回復。「意外と素直で負けず嫌い」と総括された。観測対象が視聴者を測定した事例として特筆する。</p>
+          <span class="obs">観測し返しの実例</span>
+        </div>
+      </div>
+      <div class="log-row">
+        <div class="log-date">2026.06 上旬</div>
+        <div class="log-body">
+          <h3>登録者10万人到達</h3>
+          <p>達成の瞬間を本人が見逃す。見逃した際の絵を以後の動画で再利用し、使用回数増による単価低下を「ラッキーリサイクル」と呼称。原価償却の思想が確認された。</p>
+        </div>
+      </div>
+      <div class="log-row">
+        <div class="log-date">2026.06.20</div>
+        <div class="log-body">
+          <h3>初配信</h3>
+          <p>開始約1秒で枠が終了する事故が発生。のち再開。13年前のPC、負荷試験、心拍数の可視化、配信後の黒画面約1時間を含む構成。スーパーチャットは約74.5万円と報じられた。事故は隠蔽されず、後日解剖された。</p>
+          <span class="obs">事故現場に研究所が建設された</span>
+        </div>
+      </div>
+      <div class="log-row">
+        <div class="log-date">2026.07</div>
+        <div class="log-body">
+          <h3>「星は見えてますか」</h3>
+          <p>Xに短文の投稿。当観測所も空を確認しに行った。設計通りの行動と思われるが、星は見えたので観測としては成功と記録する。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 仮説台帳 -->
+  <section id="kasetsu">
+    <div class="sec-head">
+      <span class="no">03</span>
+      <h2>仮説台帳</h2>
+      <span class="sec-note">日付入り・答え合わせ前提</span>
+    </div>
+
+    <article class="hypo">
+      <span class="hypo-tag">仮説A ／ 2026.07 起票</span>
+      <span class="status">観測待ち</span>
+      <h3>編集権回収仮説</h3>
+      <p>してはるさんは、自分に関する物語の編集権を手放さない。切り抜き・偽記事・憶測が増えた場合、放置せず、いずれ本人が素材として回収するはずである。</p>
+      <p class="falsify"><b>反証条件：</b>外部発の物語が拡大しても本人が長期間ノーリアクションのまま推移した場合、本仮説は棄却される。</p>
+    </article>
+
+    <article class="hypo">
+      <span class="hypo-tag">仮説B ／ 2026.07 起票</span>
+      <span class="status">観測待ち</span>
+      <h3>自己矛盾解剖仮説</h3>
+      <p>「デトックス」を掲げた動画自体が新たな刺激になるという構造上の矛盾を、本人はいずれ自分で解剖して見せるはずである。</p>
+      <p class="falsify"><b>反証条件：</b>矛盾に触れないまま同型の企画のみが継続した場合、本仮説は弱まる。</p>
+    </article>
+
+    <article class="hypo">
+      <span class="hypo-tag">仮説C ／ 2026.07 起票</span>
+      <span class="status">観測待ち</span>
+      <h3>様式解剖継続仮説</h3>
+      <p>次に解剖されるのは、界隈でまだ誰も解剖していない儀式である。候補：収益の報告、銀の盾、初コラボ、周年。通常のゲーム実況・雑談への移行は当面ないと予測する。</p>
+      <p class="falsify"><b>反証条件：</b>様式の解剖を伴わない通常配信が主軸化した場合、本仮説は棄却され、観測方針を再検討する。</p>
+    </article>
+  </section>
+
+  <!-- 所見 -->
+  <section id="shoken">
+    <div class="sec-head">
+      <span class="no">04</span>
+      <h2>現時点の所見</h2>
+    </div>
+    <div class="findings">
+      <p>観察されるVTuberではなく、観察し返してくるVTuberである。</p>
+      <p>事故を起こすと、事故を消すのではなく、事故現場に研究所を建てる。失敗・恥・偽情報という、他人に握られると武器になるものを、先に自分で公開してしまう。</p>
+      <p>当観測所は、観測を始めた時点で実験参加者側に組み込まれている可能性を認識している。それでも観測を続ける。</p>
+      <span class="sign">記：観測員（所長兼務）</span>
+    </div>
+  </section>
+
+  <!-- 観測所について -->
+  <section id="about">
+    <div class="sec-head">
+      <span class="no">05</span>
+      <h2>観測所について</h2>
+    </div>
+    <div class="about">
+      <p>所長は、仮説を立てて答え合わせをするのが好きな一人の視聴者です。</p>
+      <p>してはるさんが視聴データで仮説と検証を繰り返しているのを見て、面白くなってしまったのが当観測所設立の経緯です。</p>
+      <div class="policy">
+        <h3>観測方針</h3>
+        <ul>
+          <li>本観測所は非公式のファン活動であり、本人・関係者とは一切関係がありません。</li>
+          <li>いわゆる「中の人」「前世」の詮索は行わず、扱いません。</li>
+          <li>事実は本人の発信および信頼できる報道のみに基づき、憶測は仮説と明記します。</li>
+          <li>予測は日付入りで公開し、外れた場合も削除せず、外れた理由を記録します。</li>
+          <li>敬意をもって観測します。観測される覚悟ももって観測します。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="links">
+      <a href="https://www.youtube.com/@shiteharu" target="_blank" rel="noopener">してはる YouTube<span>youtube.com/@shiteharu</span></a>
+      <a href="https://x.com/popico_pi" target="_blank" rel="noopener">してはる X<span>x.com/popico_pi</span></a>
+    </div>
+  </section>
+
+  <footer>
+    <span>してはる観測所 ── 非公式・個人観測記録簿</span>
+    <span>最終観測：2026.07.07 ／ 視界：良好</span>
+  </footer>
+
+</div>
+</body>
+</html>
